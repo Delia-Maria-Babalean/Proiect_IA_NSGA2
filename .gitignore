@@ -1,0 +1,7 @@
+# Fisiere generate de Visual Studio / .NET (nu se pun pe Git)
+bin/
+obj/
+.vs/
+*.user
+*.suo
+*.cache
