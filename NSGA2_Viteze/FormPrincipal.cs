@@ -7,13 +7,13 @@ namespace NSGA2_Viteze
 {
     public class FormPrincipal : Form
     {
-        // Controalele ferestrei
+     
         NumericUpDown numPopulatie, numGeneratii, numIncrucisare, numMutatie, numSeed;
         Label lblRezultat;
         PictureBox grafic;
         DataGridView tabel;
 
-        // Rezultatele ultimei rulari
+        
         List<Individ> front = new List<Individ>();
         List<Individ> initiala = new List<Individ>();
         Individ compromis;
@@ -25,7 +25,7 @@ namespace NSGA2_Viteze
             Size = new Size(1250, 800);
             Font = new Font("Segoe UI", 9);
 
-            // ---- panoul din stanga: parametrii ----
+
             Panel stanga = new Panel { Dock = DockStyle.Left, Width = 260 };
             numPopulatie   = AdaugaCamp(stanga, "Marimea populatiei:", 20, 10, 500, 100, 0);
             numGeneratii   = AdaugaCamp(stanga, "Numarul de generatii:", 55, 1, 2000, 200, 0);
@@ -40,7 +40,7 @@ namespace NSGA2_Viteze
             lblRezultat = new Label { Location = new Point(10, 255), Size = new Size(240, 300) };
             stanga.Controls.Add(lblRezultat);
 
-            // ---- tabelul de jos: solutiile din front ----
+
             tabel = new DataGridView
             {
                 Dock = DockStyle.Bottom, Height = 230, ReadOnly = true,
@@ -54,7 +54,7 @@ namespace NSGA2_Viteze
                 tabel.Columns.Add("v" + i, Traseu.Nume[i] + " (km/h)");
             tabel.SelectionChanged += RandSelectat;
 
-            // ---- graficul (ocupa restul ferestrei) ----
+
             grafic = new PictureBox { Dock = DockStyle.Fill, BackColor = Color.White };
             grafic.Paint += DeseneazaGrafic;
             grafic.Resize += (s, e) => grafic.Invalidate();
@@ -76,9 +76,6 @@ namespace NSGA2_Viteze
             return camp;
         }
 
-        // ---------------------------------------------------------------------
-        // Butonul "Ruleaza"
-        // ---------------------------------------------------------------------
         void Ruleaza(object sender, EventArgs e)
         {
             NSGA2 algoritm = new NSGA2((int)numSeed.Value);
@@ -92,7 +89,7 @@ namespace NSGA2_Viteze
             compromis = NSGA2.CelMaiBunCompromis(front);
             selectat = null;
 
-            // umplem tabelul
+           
             tabel.Rows.Clear();
             foreach (Individ ind in front)
             {
@@ -127,9 +124,7 @@ namespace NSGA2_Viteze
             grafic.Invalidate();
         }
 
-        // ---------------------------------------------------------------------
-        // Desenarea graficului: X = timp, Y = cost
-        // ---------------------------------------------------------------------
+       
         void DeseneazaGrafic(object sender, PaintEventArgs e)
         {
             Graphics g = e.Graphics;
@@ -137,16 +132,16 @@ namespace NSGA2_Viteze
             g.DrawString("Frontul Pareto: timp vs. cost", new Font("Segoe UI", 12, FontStyle.Bold), Brushes.Black, 60, 8);
             if (front.Count == 0) return;
 
-            // limitele axelor
+
             double tMin = 90, tMax = 180, cMin = 60, cMax = 105;
             int stanga = 60, sus = 40, latime = grafic.Width - 90, inaltime = grafic.Height - 90;
 
-            // functie care transforma (timp, cost) in pixeli
+
             Func<double, double, PointF> P = (t, c) => new PointF(
                 (float)(stanga + (t - tMin) / (tMax - tMin) * latime),
                 (float)(sus + inaltime - (c - cMin) / (cMax - cMin) * inaltime));
 
-            // axele si gradatiile
+
             g.DrawRectangle(Pens.Black, stanga, sus, latime, inaltime);
             for (double t = tMin; t <= tMax; t += 10)
                 g.DrawString(t.ToString(), Font, Brushes.Black, P(t, cMin).X - 10, sus + inaltime + 5);
@@ -155,22 +150,22 @@ namespace NSGA2_Viteze
             g.DrawString("Timp (minute)", Font, Brushes.Black, stanga + latime / 2 - 40, sus + inaltime + 25);
             g.DrawString("Cost (lei)", Font, Brushes.Black, 5, sus - 20);
 
-            // populatia initiala = gri, frontul final = albastru
+
             foreach (Individ ind in initiala)
                 Punct(g, P(ind.Timp, ind.Cost), Brushes.LightGray, 6);
             foreach (Individ ind in front)
                 Punct(g, P(ind.Timp, ind.Cost), Brushes.RoyalBlue, 8);
 
-            // cel mai bun compromis = verde
+
             PointF pc = P(compromis.Timp, compromis.Cost);
             Punct(g, pc, Brushes.LimeGreen, 16);
             g.DrawString("cel mai bun compromis\n" + Descriere(compromis), Font, Brushes.DarkGreen, pc.X + 12, pc.Y - 35);
 
-            // solutia selectata in tabel = rosu
+
             if (selectat != null)
                 Punct(g, P(selectat.Timp, selectat.Cost), Brushes.Red, 12);
 
-            // legenda
+
             Punct(g, new PointF(stanga + latime - 190, sus + 20), Brushes.LightGray, 8);
             g.DrawString("populatia initiala (aleatoare)", Font, Brushes.Black, stanga + latime - 180, sus + 12);
             Punct(g, new PointF(stanga + latime - 190, sus + 40), Brushes.RoyalBlue, 8);
